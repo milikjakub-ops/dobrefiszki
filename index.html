@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Fiszki Hiszpańsko-Polskie</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent; /* Usuwa podświetlenie po dotknięciu na iOS */
+        }
+
+        html, body {
+            min-height: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 8px;
+        }
+
+        .direction-toggle {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .direction-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .direction-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .controls {
+            padding: 20px;
+            background: #f8f9fa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-grow: 1;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 15px;
+        }
+
+        .btn-primary { background: #667eea; color: white; }
+        .btn-success { background: #48bb78; color: white; }
+        .btn-danger { background: #f56565; color: white; }
+        .btn-warning { background: #ed8936; color: white; }
+
+        .category-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 0 15px 20px;
+            justify-content: center;
+        }
+
+        .category-btn {
+            padding: 8px 16px;
+            background: #e2e8f0;
+            color: #4a5568;
+            border: none;
+            border-radius: 18px;
+            cursor: pointer;
+            font-size: 13px; /* Zwiększona czcionka dla lepszej czytelności */
+            transition: all 0.3s ease;
+        }
+
+        .category-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .category-btn.all-category {
+            background: #ff6b6b;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            padding: 10px 20px;
+        }
+        .category-btn.all-category.active { background: #e53e3e; }
+
+        .filter-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 20px 20px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        .filter-btn.active { background: #667eea; color: white; }
+
+        .card-container {
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 350px;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .flashcard {
+            width: 100%;
+            max-width: 500px;
+            height: 280px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .card-inner.flipped { transform: rotateY(180deg); }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em; /* Lepszy rozmiar czcionki dla mobile */
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 20px;
+            word-wrap: break-word;
+            hyphens: auto;
+        }
+
+        .card-front { background: linear-gradient(135deg, #ff9a9e, #fecfef); color: #333; }
+        .card-back { background: linear-gradient(135deg, #a8edea, #fed6e3); color: #333; transform: rotateY(180deg); }
+
+        .flip-hint { text-align: center; color: #666; font-size: 14px; margin-top: 15px; font-style: italic; }
+
+        .card-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px;
+            flex-wrap: wrap;
+        }
+        .card-actions button {
+            flex-grow: 1; /* Przyciski rozciągną się na mniejszych ekranach */
+            padding: 15px 10px;
+            font-size: 16px;
+        }
+
+        .progress-container { margin: 20px; text-align: center; }
+        .progress-text { color: #666; font-size: 16px; margin-bottom: 10px; }
+        .category-info { color: #888; font-size: 14px; margin-top: 5px; font-style: italic; }
+        .progress { height: 10px; background: #e2e8f0; border-radius: 10px; overflow: hidden; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, #48bb78, #38a169); transition: width 0.3s ease; }
+
+        .stats-container {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .stat-item { text-align: center; }
+        .stat-value { font-size: 2em; font-weight: bold; color: #667eea; }
+        .stat-label { color: #666; margin-top: 5px; font-size: 14px; }
+        .keyboard-hints { display: none; } /* Ukrywamy na mobile */
+
+        @media (min-width: 769px) {
+            .keyboard-hints { display: block; text-align: center; padding: 20px; background: #e8f4f8; color: #4a5568; font-size: 12px; }
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 5px; }
+            .header h1 { font-size: 1.8em; }
+            .direction-toggle { flex-direction: column; }
+            .card-front, .card-back { font-size: 1.3em; }
+            .card-actions { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🇪🇸 Fiszki Hiszpańskie 🇵🇱</h1>
+            <p>Kompleksowa nauka słownictwa hiszpańskiego</p>
+        </div>
+
+        <div class="direction-toggle">
+            <button class="direction-btn active" onclick="setDirection('es-pl')">
+                🇪🇸 → 🇵🇱 Hiszpański → Polski
+            </button>
+            <button class="direction-btn" onclick="setDirection('pl-es')">
+                🇵🇱 → 🇪🇸 Polski → Hiszpański
+            </button>
+        </div>
+
+        <div class="category-selector" id="categorySelector"></div>
+
+        <div class="filter-buttons">
+            <button class="filter-btn active" onclick="setFilter('all')">📚 Wszystkie</button>
+            <button class="filter-btn" onclick="setFilter('unknown')">❓ Nieznane</button>
+            <button class="filter-btn" onclick="setFilter('known')">✅ Znane</button>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-text" id="progressText">Karta 0 z 0</div>
+            <div class="category-info" id="categoryInfo"></div>
+            <div class="progress">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div class="card-container">
+            <div class="flashcard" onclick="flipCard()" id="flashcard">
+                <div class="card-inner" id="cardInner">
+                    <div class="card-front" id="cardFront">
+                        Wybierz kategorię aby rozpocząć
+                    </div>
+                    <div class="card-back" id="cardBack">
+                        ¡Elige una categoría para empezar!
+                    </div>
+                </div>
+            </div>
+            <p class="flip-hint">💡 Dotknij karty, aby ją odwrócić</p>
+        </div>
+
+        <div class="card-actions">
+            <button class="btn-primary" onclick="previousCard()">⬅️ Poprzednia</button>
+            <button class="btn-danger" onclick="markCard(false)">❌ Nie znam</button>
+            <button class="btn-success" onclick="markCard(true)">✅ Znam</button>
+            <button class="btn-primary" onclick="nextCard()">Następna ➡️</button>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-item">
+                <div class="stat-value" id="totalCards">0</div>
+                <div class="stat-label">Wszystkie</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="knownCards">0</div>
+                <div class="stat-label">Znane</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="unknownCards">0</div>
+                <div class="stat-label">Nieznane</div>
+            </div>
+        </div>
+
+        <div class="controls" style="border-top: 1px solid #e2e8f0;">
+            <div class="control-group">
+                <button class="btn-warning" onclick="shuffleCards()">🔀 Tasuj</button>
+                <button class="btn-warning" onclick="resetProgress()">🔄 Reset</button>
+            </div>
+            <div class="control-group">
+                <button class="btn-primary" onclick="reviewUnknown()">📚 Powtórz</button>
+            </div>
+        </div>
+
+        <div class="keyboard-hints">
+            ⌨️ <strong>Skróty klawiszowe:</strong> Spacja = Odwróć | ← → = Nawigacja | ↑ = Znam | ↓ = Nie znam
+        </div>
+    </div>
+
+    <script>
+        // CAŁY TWÓJ KOD JAVASCRIPT POZOSTAJE TUTAJ BEZ ZMIAN...
+        // ... (wklej tutaj cały swój blok <script> ... </script>)
+        // Upewnij się, że jest w całości.
+        const flashcards = {
+            wszystkie: [], // Ta kategoria będzie wypełniona automatycznie
+            podstawowe: [
+                { spanish: "¿Hablas español?", polish: "Czy mówisz po hiszpańsku?" },
+                { spanish: "Sí, yo hablo español", polish: "Tak, mówię po hiszpańsku" },
+                { spanish: "Sí, yo hablo un poco", polish: "Tak, mówię trochę" },
+                { spanish: "Yo no hablo español", polish: "Nie mówię po hiszpańsku" },
+                { spanish: "¿Cómo te llamas?", polish: "Jak masz na imię?" },
+                { spanish: "Me llamo...", polish: "Mam na imię..." },
+                { spanish: "¿Y tú?", polish: "A ty?" },
+                { spanish: "Encantado", polish: "Miło mi (mężczyzna)" },
+                { spanish: "Encantada", polish: "Miło mi (kobieta)" },
+                { spanish: "Hola", polish: "Cześć" },
+                { spanish: "Buenos días", polish: "Dzień dobry (6:00-11:00)" },
+                { spanish: "Buenas tardes", polish: "Dzień dobry (12:00-18:00)" },
+                { spanish: "Buenas noches", polish: "Dobry wieczór (19:00-24:00)" },
+                { spanish: "¿Cómo estás?", polish: "Jak się masz?" },
+                { spanish: "Bien", polish: "Dobrze" },
+                { spanish: "Muy bien", polish: "Bardzo dobrze" },
+                { spanish: "Mal", polish: "Źle" },
+                { spanish: "Muy mal", polish: "Bardzo źle" },
+                { spanish: "con", polish: "z" },
+                { spanish: "sin", polish: "bez" },
+                { spanish: "claro", polish: "oczywiście" },
+                { spanish: "También", polish: "też" },
+                { spanish: "Tampoco", polish: "też nie" },
+                { spanish: "Fuerte", polish: "silny" },
+                { spanish: "sonriente", polish: "uśmiechnięty" },
+                { spanish: "mascota", polish: "zwierzę domowe" },
+                { spanish: "viento", polish: "wiatr" },
+                { spanish: "ahora", polish: "teraz" },
+                { spanish: "ya", polish: "już" },
+                { spanish: "Gerente", polish: "kierownik/manager" },
+                // NOWE PODSTAWOWE ZWROTY
+                { spanish: "Claro que sí", polish: "Jasne, że tak" },
+                { spanish: "Por ejemplo", polish: "Na przykład" },
+                { spanish: "Un poco", polish: "Trochę" },
+                { spanish: "Para mí", polish: "Dla mnie" },
+                { spanish: "En mi opinión", polish: "Moim zdaniem" },
+                { spanish: "Siempre juntos", polish: "Zawsze razem" },
+                { spanish: "Más bien", polish: "Raczej" },
+                { spanish: "Bastante", polish: "Dość" },
+                { spanish: "Básicamente", polish: "W zasadzie, w gruncie rzeczy" },
+                { spanish: "Afortunadamente", polish: "Na szczęście" },
+                { spanish: "Ni... ni...", polish: "Ani... ani..." },
+                { spanish: "Hola, ¿cómo estás?", polish: "Cześć, jak się masz?" },
+                { spanish: "Muy bien, ¿y tú?", polish: "Bardzo dobrze, a Ty?" },
+                { spanish: "A pie", polish: "Pieszo" },
+                { spanish: "Vale", polish: "Okej, dobra" },
+                { spanish: "Es verdad", polish: "To prawda" },
+                { spanish: "Muy", polish: "Bardzo" },
+                { spanish: "Porque", polish: "Ponieważ, bo" },
+                { spanish: "Generalmente", polish: "Generalnie, ogólnie" },
+                { spanish: "Hay", polish: "Jest/Są" },
+                { spanish: "Al", polish: "Do (a + el)" },
+                { spanish: "Le gusta", polish: "On/ona lubi" },
+                // NOWE Z LISTY
+                { spanish: "¿Qué tal?", polish: "Jak leci? / Co słychać?" },
+                { spanish: "la diferencia principal", polish: "główna różnica" },
+                { spanish: "me siento", polish: "czuję się" },
+                { spanish: "hoy", polish: "dzisiaj" },
+                { spanish: "nos vemos", polish: "widzimy się" },
+                { spanish: "hoy en día", polish: "w dzisiejszych czasach, obecnie" },
+                { spanish: "hace poco", polish: "niedawno" },
+                { spanish: "en todas partes", polish: "wszędzie" },
+                { spanish: "en todos lados", polish: "wszędzie" },
+                { spanish: "entonces", polish: "więc, w takim razie" },
+                { spanish: "seguramente", polish: "na pewno" },
+                { spanish: "nos", polish: "nas, nam" },
+                { spanish: "nosotros", polish: "my" },
+                { spanish: "la abreviatura", polish: "skrót" },
+                { spanish: "de todos", polish: "ze wszystkich" },
+                { spanish: "de todas", polish: "ze wszystkich" },
+                { spanish: "definitivamente", polish: "zdecydowanie, definitywnie" },
+                { spanish: "¡Gracias!", polish: "Dziękuję!" },
+                { spanish: "¡Por favor!", polish: "Proszę!" },
+                { spanish: "De nada", polish: "Nie ma za co" },
+                { spanish: "¡Salud!", polish: "Na zdrowie!" },
+                { spanish: "¡Mucho gusto!", polish: "Miło mi!" },
+                { spanish: "¡Buen provecho!", polish: "Smacznego!" },
+                { spanish: "¡Cuidado!", polish: "Uwaga!" },
+                { spanish: "Buen trabajo", polish: "Dobra robota" },
+                { spanish: "¡Felicitaciones!", polish: "Gratulacje!" },
+                { spanish: "Lo siento", polish: "Przepraszam, przykro mi" },
+                { spanish: "Ven", polish: "Chodź" },
+                { spanish: "más o menos", polish: "mniej więcej" },
+                { spanish: "No tengo idea", polish: "Nie mam pojęcia" },
+                { spanish: "Es interesante", polish: "To jest interesujące" },
+                { spanish: "Ya veo", polish: "Rozumiem / A, widzę" },
+                { spanish: "Incluso cuando...", polish: "Nawet kiedy..." },
+                { spanish: "Juntos", polish: "razem" },
+                { spanish: "solo", polish: "tylko" },
+                { spanish: "incluso", polish: "nawet" },
+                { spanish: "tal vez", polish: "może, być może" },
+                { spanish: "como siempre", polish: "jak zawsze" },
+                { spanish: "eso es todo", polish: "to wszystko" },
+                { spanish: "hasta luego", polish: "do zobaczenia później" },
+                { spanish: "hasta mañana", polish: "do jutra" },
+                { spanish: "mira", polish: "spójrz" },
+                { spanish: "otra vez", polish: "jeszcze raz" },
+                { spanish: "qué pena", polish: "jaka szkoda" },
+                { spanish: "sin palabras", polish: "bez słów" },
+                { spanish: "te echo de menos", polish: "tęsknię za tobą" },
+                { spanish: "tener razón", polish: "mieć rację" },
+                { spanish: "nada más", polish: "nic więcej" },
+                { spanish: "sin saber", polish: "nie wiedząc, bez wiedzy" },
+                { spanish: "no lo creo", polish: "nie sądzę, nie wierzę w to" },
+                { spanish: "sobre", polish: "o (czymś), na" },
+                { spanish: "junto a", polish: "obok" },
+                { spanish: "si", polish: "jeśli, czy" },
+                { spanish: "por eso", polish: "dlatego" },
+                { spanish: "principalmente", polish: "głównie" },
+                { spanish: "nada", polish: "nic" }
+            ],
+            osoby: [
+                { spanish: "Él se llama...", polish: "On ma na imię..." },
+                { spanish: "Ella se llama...", polish: "Ona ma na imię..." },
+                { spanish: "Él es de Polonia", polish: "On jest z Polski" },
+                { spanish: "Ella es de Colombia", polish: "Ona jest z Kolumbii" },
+                { spanish: "Él es futbolista", polish: "On jest piłkarzem" },
+                { spanish: "Ella es cantante", polish: "Ona jest piosenkarką" },
+                { spanish: "Él es actor", polish: "On jest aktorem" },
+                { spanish: "Ella es tenista", polish: "Ona jest tenisistką" },
+                { spanish: "Él es de América", polish: "On jest z Ameryki" },
+                { spanish: "Él es de Inglaterra", polish: "On jest z Anglii" },
+                // NOWE DANE OSOBOWE
+                { spanish: "Tener ... años", polish: "Mieć ... lat" },
+                { spanish: "Tengo 31 años", polish: "Mam 31 lat" },
+                { spanish: "Ser de...", polish: "Być z... / Pochodzić z..." },
+                { spanish: "Soy de Polonia", polish: "Jestem z Polski" },
+                { spanish: "Vivir en...", polish: "Mieszkać w..." },
+                { spanish: "Vivo en Varsovia", polish: "Mieszkam w Warszawie" },
+                { spanish: "Español", polish: "Hiszpański" },
+                { spanish: "Polaco", polish: "Polski" },
+                { spanish: "Inglés", polish: "Angielski" },
+                { spanish: "Hablo polaco, inglés y un poco de español", polish: "Mówię po polsku, angielsku i trochę po hiszpańsku" },
+                { spanish: "(Ser) extranjero", polish: "(Być) obcokrajowcem" },
+                { spanish: "(Ser) extranjera", polish: "(Być) cudzoziemką" },
+                { spanish: "¿Cómo eres?", polish: "Jaki jesteś? (wygląd/charakter)" },
+                { spanish: "¿Cómo es tu carácter?", polish: "Jaki jest twój charakter?" },
+                { spanish: "Pensativo/a", polish: "Zamyślony/a" },
+                { spanish: "Distante", polish: "Zdystansowany" },
+                { spanish: "El/la turista", polish: "Turysta/ka" },
+                { spanish: "Una persona", polish: "Osoba" },
+                { spanish: "El ser humano", polish: "Istota ludzka, człowiek" },
+                // NOWE Z LISTY
+                { spanish: "papá", polish: "tata" },
+                { spanish: "mamá", polish: "mama" },
+                { spanish: "el/la político/a", polish: "polityk" },
+                { spanish: "el/la presidente", polish: "prezydent" },
+                { spanish: "el/la cantante", polish: "piosenkarz/piosenkarka" },
+                { spanish: "el Papa", polish: "Papież" },
+                { spanish: "el/la actor/actriz", polish: "aktor/aktorka" },
+                { spanish: "profesional", polish: "profesjonalny, zawodowy" },
+                { spanish: "el conductor", polish: "kierowca" },
+                { spanish: "casado/a", polish: "żonaty/zamężna" },
+                { spanish: "soltero/a", polish: "singiel/singielka" },
+                { spanish: "solo/a", polish: "sam/a, samotny/a" },
+                { spanish: "europeo/a", polish: "europejski/a" },
+                { spanish: "francés", polish: "francuski" },
+                { spanish: "francesa", polish: "francuska" },
+                { spanish: "mexicano/a", polish: "meksykański/a" },
+                { spanish: "italiano/a", polish: "włoski/a" },
+                { spanish: "chino/a", polish: "chiński/a" }
+            ],
+            napoje: [
+                { spanish: "Agua", polish: "Woda" },
+                { spanish: "Jugo", polish: "Sok" },
+                { spanish: "Leche", polish: "Mleko" },
+                { spanish: "Té", polish: "Herbata" },
+                { spanish: "Café", polish: "Kawa" },
+                { spanish: "Batido", polish: "Koktajl" },
+                { spanish: "Soda", polish: "Napój gazowany" },
+                { spanish: "Limonada", polish: "Lemoniada" },
+                { spanish: "Cerveza", polish: "Piwo" },
+                { spanish: "Vino", polish: "Wino" },
+                { spanish: "Me gusta beber...", polish: "Lubię pić..." },
+                { spanish: "¿Qué te gusta beber?", polish: "Co lubisz pić?" },
+                { spanish: "Jugo de naranja", polish: "Sok pomarańczowy" },
+                { spanish: "Jugo de tomate", polish: "Sok pomidorowy" },
+                { spanish: "Jugo de piña", polish: "Sok ananasowy" },
+                { spanish: "Jugo de manzana", polish: "Sok jabłkowy" }
+            ],
+            jedzenie: [
+                { spanish: "Hamburguesa", polish: "Hamburger" },
+                { spanish: "Perro caliente", polish: "Hot dog" },
+                { spanish: "Pizza", polish: "Pizza" },
+                { spanish: "Sandwich", polish: "Kanapka" },
+                { spanish: "Pollo", polish: "Kurczak" },
+                { spanish: "Huevo", polish: "Jajko" },
+                { spanish: "Spaghetti", polish: "Spaghetti" },
+                { spanish: "Arroz", polish: "Ryż" },
+                { spanish: "Cereal", polish: "Płatki śniadaniowe" },
+                { spanish: "Atún", polish: "Tuńczyk" },
+                { spanish: "Carne", polish: "Mięso" },
+                { spanish: "Pescado", polish: "Ryba" },
+                { spanish: "Verduras", polish: "Warzywa" },
+                { spanish: "Pan", polish: "Chleb" },
+                { spanish: "Ensalada", polish: "Sałatka" },
+                { spanish: "Me gusta comer...", polish: "Lubię jeść..." },
+                { spanish: "¿Qué te gusta comer?", polish: "Co lubisz jeść?" },
+                // NOWE JEDZENIE
+                { spanish: "Gustar", polish: "Lubić" },
+                { spanish: "Me gusta...", polish: "Lubię..." },
+                { spanish: "La fruta", polish: "Owoc" },
+                { spanish: "Los vegetales", polish: "Warzywa" },
+                { spanish: "Las verduras", polish: "Warzywa" },
+                // NOWE Z LISTY
+                { spanish: "la naranja", polish: "pomarańcza" },
+                { spanish: "la manzana", polish: "jabłko" },
+                { spanish: "la ensalada", polish: "sałatka" },
+                { spanish: "la hamburguesa", polish: "hamburger" },
+                { spanish: "el pan", polish: "chleb" },
+                { spanish: "el queso", polish: "ser" },
+                { spanish: "la torta", polish: "ciasto, tort" },
+                { spanish: "las pasas", polish: "rodzynki" },
+                { spanish: "la comida", polish: "jedzenie" },
+                { spanish: "la comida rápida", polish: "fast food" },
+                { spanish: "la cena", polish: "kolacja" },
+                { spanish: "delicioso/a", polish: "pyszny/a" },
+                { spanish: "¿Cuál es tu comida favorita?", polish: "Jakie jest Twoje ulubione jedzenie?" },
+                { spanish: "¿Prefieres el café o el té?", polish: "Wolisz kawę czy herbatę?" }
+            ],
+            czasowniki: [
+                { spanish: "ser", polish: "być" },
+                { spanish: "estar", polish: "być (miejsce/stan)" },
+                { spanish: "tener", polish: "mieć" },
+                { spanish: "poder", polish: "móc" },
+                { spanish: "querer", polish: "chcieć" },
+                { spanish: "hacer", polish: "robić" },
+                { spanish: "hablar", polish: "mówić" },
+                { spanish: "escuchar", polish: "słuchać" },
+                { spanish: "oír", polish: "słyszeć" },
+                { spanish: "enseñar", polish: "uczyć" },
+                { spanish: "aprender", polish: "uczyć się" },
+                { spanish: "estudiar", polish: "studiować" },
+                { spanish: "trabajar", polish: "pracować" },
+                { spanish: "empezar", polish: "zaczynać" },
+                { spanish: "terminar", polish: "kończyć" },
+                { spanish: "bailar", polish: "tańczyć" },
+                { spanish: "jugar", polish: "grać" },
+                { spanish: "tocar", polish: "dotykać/grać" },
+                { spanish: "comprar", polish: "kupować" },
+                { spanish: "vender", polish: "sprzedawać" },
+                { spanish: "leer", polish: "czytać" },
+                { spanish: "escribir", polish: "pisać" },
+                { spanish: "comer", polish: "jeść" },
+                { spanish: "beber", polish: "pić" },
+                { spanish: "dormir", polish: "spać" },
+                { spanish: "vivir", polish: "mieszkać" },
+                // NOWE CZASOWNIKI
+                { spanish: "Recordar", polish: "Pamiętać" },
+                { spanish: "No recuerdo", polish: "Nie pamiętam" },
+                { spanish: "Construir", polish: "Budować" },
+                { spanish: "Usar", polish: "Używać" },
+                { spanish: "Preferir", polish: "Woleć, preferować" },
+                { spanish: "Prefiero", polish: "Wolę" },
+                { spanish: "Comprender", polish: "Rozumieć" },
+                { spanish: "Comprendo", polish: "Rozumiem" },
+                { spanish: "Tener que", polish: "Musieć coś zrobić" },
+                { spanish: "Tengo que ir al hospital", polish: "Muszę iść do szpitala" },
+                { spanish: "Ir", polish: "Iść, jechać" },
+                { spanish: "Hacer", polish: "Robić, tworzyć" },
+                { spanish: "Hago", polish: "Robię" },
+                { spanish: "Creer", polish: "Wierzyć, sądzić" },
+                { spanish: "Creo que...", polish: "Myślę, że..." },
+                { spanish: "Ver", polish: "Widzieć, oglądać" },
+                { spanish: "Respirar", polish: "Oddychać" },
+                { spanish: "Disfrutar de", polish: "Cieszyć się (czymś)" },
+                { spanish: "Pasear", polish: "Spacerować" },
+                { spanish: "Curar", polish: "Leczyć" },
+                { spanish: "Sanar", polish: "Leczyć" },
+                { spanish: "Tener una operación", polish: "Mieć operację" },
+                { spanish: "Alquilar", polish: "Wynajmować" },
+                { spanish: "Estar solo", polish: "Być samemu" },
+                // NOWE Z LISTY
+                { spanish: "llover", polish: "padać (o deszczu)" },
+                { spanish: "llovió", polish: "padało" },
+                { spanish: "sentirse", polish: "czuć się" },
+                { spanish: "admirar", polish: "podziwiać" },
+                { spanish: "leo", polish: "czytam" },
+                { spanish: "será", polish: "będzie (czas przyszły)" },
+                { spanish: "medir", polish: "mierzyć (np. mieć wzrostu)" },
+                { spanish: "mido", polish: "mam wzrostu" },
+                { spanish: "costar", polish: "kosztować" },
+                { spanish: "cuesta", polish: "kosztuje" },
+                { spanish: "pensar", polish: "myśleć" },
+                { spanish: "verse", polish: "widzieć się (nawzajem)" },
+                { spanish: "abrazar", polish: "przytulać, obejmować" },
+                { spanish: "abrir", polish: "otwierać" },
+                { spanish: "aceptar", polish: "akceptować" },
+                { spanish: "amar", polish: "kochać" },
+                { spanish: "aparecer", polish: "pojawiać się" },
+                { spanish: "ayudar", polish: "pomagać" },
+                { spanish: "buscar", polish: "szukać" },
+                { spanish: "cambiar", polish: "zmieniać" },
+                { spanish: "decidir", polish: "decydować" },
+                { spanish: "decir", polish: "mówić, powiedzieć" },
+                { spanish: "destruir", polish: "niszczyć" },
+                { spanish: "dibujar", polish: "rysować" },
+                { spanish: "distribuir", polish: "rozdzielać, dystrybuować" },
+                { spanish: "encontrar", polish: "znajdować" },
+                { spanish: "entender", polish: "rozumieć" },
+                { spanish: "esperar", polish: "czekać, mieć nadzieję" },
+                { spanish: "existir", polish: "istnieć" },
+                { spanish: "ganar", polish: "wygrywać" },
+                { spanish: "garantizar", polish: "gwarantować" },
+                { spanish: "intentar", polish: "próbować (coś zrobić)" },
+                { spanish: "luchar", polish: "walczyć" },
+                { spanish: "matar", polish: "zabijać" },
+                { spanish: "mentir", polish: "kłamać" },
+                { spanish: "mostrar", polish: "pokazywać" },
+                { spanish: "odiar", polish: "nienawidzić" },
+                { spanish: "olvidar", polish: "zapominać" },
+                { spanish: "parar", polish: "zatrzymywać (się)" },
+                { spanish: "pedir", polish: "prosić" },
+                { spanish: "permitir", polish: "pozwalać" },
+                { spanish: "perder", polish: "przegrywać, gubić" },
+                { spanish: "pintar", polish: "malować" },
+                { spanish: "poner", polish: "kłaść, umieszczać" },
+                { spanish: "preguntar", polish: "pytać" },
+                { spanish: "producir", polish: "produkować" },
+                { spanish: "quitar", polish: "zdejmować, zabierać" },
+                { spanish: "rechazar", polish: "odrzucać" },
+                { spanish: "recibir", polish: "otrzymywać" },
+                { spanish: "responder", polish: "odpowiadać" },
+                { spanish: "seguir", polish: "kontynuować" },
+                { spanish: "continuar", polish: "kontynuować" },
+                { spanish: "traer", polish: "przynosić" },
+                { spanish: "tratar", polish: "traktować" },
+                { spanish: "arrodillarse", polish: "klękać" },
+                { spanish: "cantar", polish: "śpiewać" },
+                { spanish: "cocinar", polish: "gotować" },
+                { spanish: "conducir", polish: "prowadzić (pojazd)" },
+                { spanish: "crear", polish: "tworzyć, kreować" },
+                { spanish: "enviar", polish: "wysyłać" },
+                { spanish: "llegar", polish: "przybywać, przyjeżdżać" },
+                { spanish: "mirar", polish: "patrzeć, oglądać" },
+                { spanish: "montar en bicicleta", polish: "jeździć na rowerze" },
+                { spanish: "morir", polish: "umierać" },
+                { spanish: "necesitar", polish: "potrzebować" },
+                { spanish: "orar", polish: "modlić się" },
+                { spanish: "partir", polish: "wyjeżdżać, odjeżdżać" },
+                { spanish: "probar", polish: "próbować (np. jedzenia)" },
+                { spanish: "regresar", polish: "wracać" },
+                { spanish: "saber", polish: "wiedzieć" },
+                { spanish: "sé", polish: "wiem" },
+                { spanish: "sentarse", polish: "siadać" },
+                { spanish: "venir", polish: "przychodzić" },
+                { spanish: "verificar", polish: "sprawdzać, weryfikować" },
+                { spanish: "volar", polish: "latać" },
+                { spanish: "deber", polish: "musieć (jako powinność)" },
+                { spanish: "debería", polish: "powinienem/powinnam" },
+                { spanish: "juego", polish: "gram" },
+                { spanish: "juegas", polish: "grasz" },
+                { spanish: "voy", polish: "idę" },
+                { spanish: "bebo", polish: "piję" },
+                { spanish: "oigo", polish: "słyszę" },
+                { spanish: "sentir", polish: "czuć, żałować" },
+                { spanish: "funcionar", polish: "działać (o maszynach)" },
+                { spanish: "no funciona", polish: "nie działa" },
+                { spanish: "dedicarse a", polish: "zajmować się (zawodowo)" },
+                { spanish: "llamarse", polish: "nazywać się" },
+                { spanish: "me llamo", polish: "nazywam się" },
+                { spanish: "¿Cómo se dice?", polish: "Jak się mówi?" }
+            ],
+            koniugacja: [
+                { spanish: "Yo como", polish: "Ja jem" },
+                { spanish: "Tú comes", polish: "Ty jesz" },
+                { spanish: "Él/Ella come", polish: "On/Ona je" },
+                { spanish: "Nosotros comemos", polish: "My jemy" },
+                { spanish: "Vosotros coméis", polish: "Wy jecie" },
+                { spanish: "Ellos/Ellas comen", polish: "Oni/One jedzą" },
+                { spanish: "Yo vivo", polish: "Ja mieszkam" },
+                { spanish: "Tú vives", polish: "Ty mieszkasz" },
+                { spanish: "Él/Ella vive", polish: "On/Ona mieszka" },
+                { spanish: "Nosotros vivimos", polish: "My mieszkamy" },
+                { spanish: "Vosotros vivís", polish: "Wy mieszkacie" },
+                { spanish: "Ellos/Ellas viven", polish: "Oni/One mieszkają" },
+                { spanish: "Yo hablo", polish: "Ja mówię" },
+                { spanish: "Tú hablas", polish: "Ty mówisz" },
+                { spanish: "Él/Ella habla", polish: "On/Ona mówi" },
+                { spanish: "Nosotros hablamos", polish: "My mówimy" },
+                { spanish: "Vosotros habláis", polish: "Wy mówicie" },
+                { spanish: "Ellos/Ellas hablan", polish: "Oni/One mówią" },
+                { spanish: "tengo", polish: "mam" },
+                { spanish: "tienes", polish: "masz" },
+                { spanish: "tiene", polish: "ma" },
+                { spanish: "tenemos", polish: "mamy" },
+                { spanish: "tenéis", polish: "macie" },
+                { spanish: "tienen", polish: "mają" },
+                { spanish: "puedo", polish: "mogę" },
+                { spanish: "puedes", polish: "możesz" },
+                { spanish: "puede", polish: "może" },
+                { spanish: "podemos", polish: "możemy" },
+                { spanish: "podéis", polish: "możecie" },
+                { spanish: "pueden", polish: "mogą" },
+                { spanish: "quiero", polish: "chcę" },
+                { spanish: "quieres", polish: "chcesz" },
+                { spanish: "quiere", polish: "chce" },
+                { spanish: "queremos", polish: "chcemy" },
+                { spanish: "queréis", polish: "chcecie" },
+                { spanish: "quieren", polish: "chcą" },
+                // NOWE Z LISTY
+                { spanish: "compro", polish: "kupuję" },
+                { spanish: "compras", polish: "kupujesz" },
+                { spanish: "compra", polish: "kupuje" },
+                { spanish: "compramos", polish: "kupujemy" },
+                { spanish: "compráis", polish: "kupujecie" },
+                { spanish: "compran", polish: "kupują" },
+                { spanish: "vendo", polish: "sprzedaję" },
+                { spanish: "vendes", polish: "sprzedajesz" },
+                { spanish: "vende", polish: "sprzedaje" },
+                { spanish: "vendemos", polish: "sprzedajemy" },
+                { spanish: "vendéis", polish: "sprzedajecie" },
+                { spanish: "venden", polish: "sprzedają" },
+                { spanish: "recuerdo", polish: "pamiętam" },
+                { spanish: "veo", polish: "widzę" },
+                { spanish: "escucho", polish: "słucham" },
+                { spanish: "me siento", polish: "czuję się" },
+                { spanish: "te sientes", polish: "czujesz się" },
+                { spanish: "se siente", polish: "czuje się" },
+                { spanish: "nos sentimos", polish: "czujemy się" },
+                { spanish: "os sentís", polish: "czujecie się" },
+                { spanish: "se sienten", polish: "czują się" },
+                { spanish: "hablas", polish: "mówisz" },
+                // Present Continuous - GERUNDIUM
+                { spanish: "estoy hablando", polish: "(właśnie) mówię" },
+                { spanish: "estás pintando", polish: "(właśnie) malujesz" },
+                { spanish: "está comiendo", polish: "(właśnie) je" },
+                { spanish: "estamos jugando", polish: "(właśnie) gramy" },
+                { spanish: "estáis bailando", polish: "(właśnie) tańczycie" },
+                { spanish: "están viviendo", polish: "(właśnie) mieszkają" },
+                { spanish: "corriendo", polish: "biegając" },
+                { spanish: "leyendo", polish: "czytając" },
+                { spanish: "yendo", polish: "idąc" },
+                { spanish: "construyendo", polish: "budując" },
+                { spanish: "durmiendo", polish: "śpiąc" },
+                { spanish: "mintiendo", polish: "kłamiąc" },
+                { spanish: "diciendo", polish: "mówiąc" },
+                { spanish: "pidiendo", polish: "prosząc" },
+                { spanish: "viniendo", polish: "przychodząc" },
+                { spanish: "poniendo", polish: "kładąc" }
+            ],
+            opis: [
+                { spanish: "Joven", polish: "Młody" },
+                { spanish: "Viejo", polish: "Stary" },
+                { spanish: "Alto/Alta", polish: "Wysoki/Wysoka" },
+                { spanish: "Bajo/Baja", polish: "Niski/Niska" },
+                { spanish: "Gordo", polish: "Gruby" },
+                { spanish: "Delgado", polish: "Szczupły" },
+                { spanish: "Moreno", polish: "Brunet/Opalony" },
+                { spanish: "Rubio", polish: "Blondyn" },
+                { spanish: "Negro", polish: "Czarnoskóry" },
+                { spanish: "Los ojos azules", polish: "Niebieskie oczy" },
+                { spanish: "Los ojos verdes", polish: "Zielone oczy" },
+                { spanish: "Los ojos marrones", polish: "Brązowe oczy" },
+                { spanish: "El cabello largo", polish: "Długie włosy" },
+                { spanish: "El cabello corto", polish: "Krótkie włosy" },
+                { spanish: "El cabello liso", polish: "Proste włosy" },
+                { spanish: "El cabello ondulado", polish: "Falowane włosy" },
+                { spanish: "El cabello rizado", polish: "Kręcone włosy" },
+                { spanish: "Moño", polish: "Kok" },
+                { spanish: "Cola", polish: "Kucyk" },
+                { spanish: "Trenzas", polish: "Warkocze" },
+                { spanish: "El bigote", polish: "Wąsy" },
+                { spanish: "La barba", polish: "Broda" },
+                { spanish: "Lentes", polish: "Okulary" },
+                { spanish: "Él es calvo", polish: "On jest łysy" },
+                // NOWE OPISY
+                { spanish: "El cabello", polish: "Włosy (na głowie)" },
+                { spanish: "Marrón", polish: "Brązowy" },
+                { spanish: "Rubio/a", polish: "Blondyn/ka" },
+                { spanish: "Alto/a", polish: "Wysoki/a" },
+                { spanish: "Delgado/a", polish: "Szczupły/a" },
+                // NOWE Z LISTY
+                { spanish: "sucio/a", polish: "brudny/a" },
+                { spanish: "contaminado/a", polish: "zanieczyszczony/a" },
+                { spanish: "preparado/a", polish: "przygotowany/a" },
+                { spanish: "bajo/a", polish: "niski/a (o wzroście)" },
+                { spanish: "famoso/a", polish: "sławny/a, znany/a" },
+                { spanish: "agradable", polish: "miły/a, przyjemny/a" },
+                { spanish: "raro/a", polish: "dziwny/a, rzadki/a" },
+                { spanish: "cansado/a", polish: "zmęczony/a" },
+                { spanish: "menor", polish: "mniejszy/a, młodszy/a" },
+                { spanish: "principal", polish: "główny" },
+                { spanish: "capital", polish: "stołeczny" },
+                { spanish: "religioso/a", polish: "religijny/a" },
+                { spanish: "creyente", polish: "wierzący/a" },
+                { spanish: "peligroso/a", polish: "niebezpieczny/a" },
+                { spanish: "muerto/a", polish: "martwy/a" },
+                { spanish: "escondido/a", polish: "schowany/a, ukryty/a" },
+                { spanish: "blanco y negro", polish: "czarno-biały" },
+                { spanish: "enfermo/a", polish: "chory/a" },
+                { spanish: "gordo/a", polish: "gruby/a" },
+                { spanish: "loco/a", polish: "szalony/a" },
+                { spanish: "neutral", polish: "neutralny/a" },
+                { spanish: "triste", polish: "smutny/a" },
+                { spanish: "diario/a", polish: "codzienny/a" },
+                { spanish: "acústico/a", polish: "akustyczny/a" },
+                { spanish: "eléctrico/a", polish: "elektryczny/a" },
+                { spanish: "fascinante", polish: "fascynujący/a" },
+                { spanish: "feliz", polish: "szczęśliwy/a" },
+                { spanish: "importante", polish: "ważny/a" },
+                { spanish: "interesante", polish: "interesujący/a" },
+                { spanish: "primero/a", polish: "pierwszy/a" },
+                { spanish: "útil", polish: "użyteczny" }
+            ],
+            miejsca: [
+                { spanish: "playa", polish: "plaża" },
+                { spanish: "montaña", polish: "góra" },
+                { spanish: "cine", polish: "kino" },
+                { spanish: "parque", polish: "park" },
+                { spanish: "iglesia", polish: "kościół" },
+                { spanish: "castillo", polish: "zamek" },
+                { spanish: "aeropuerto", polish: "lotnisko" },
+                { spanish: "farmacia", polish: "apteka" },
+                { spanish: "hospital", polish: "szpital" },
+                { spanish: "escuela", polish: "szkoła" },
+                { spanish: "oficina de correos", polish: "poczta" },
+                { spanish: "banco", polish: "bank" },
+                { spanish: "restaurante", polish: "restauracja" },
+                { spanish: "río", polish: "rzeka" },
+                { spanish: "lago", polish: "jezioro" },
+                { spanish: "mar", polish: "morze" },
+                { spanish: "bosque", polish: "las" },
+                { spanish: "jungla", polish: "dżungla" },
+                { spanish: "acuario", polish: "akwarium" },
+                { spanish: "puente", polish: "most" },
+                { spanish: "estatua", polish: "posąg" },
+                { spanish: "fuente", polish: "fontanna" },
+                { spanish: "piscina", polish: "basen" },
+                { spanish: "discoteca", polish: "dyskoteka" },
+                { spanish: "bar", polish: "bar" },
+                { spanish: "supermercado", polish: "supermarket" },
+                { spanish: "centro comercial", polish: "centrum handlowe" },
+                { spanish: "museo", polish: "muzeum" },
+                { spanish: "zoológico", polish: "zoo" },
+                { spanish: "desierto", polish: "pustynia" },
+                // NOWE MIEJSCA
+                { spanish: "El mercado", polish: "Rynek, targ" },
+                { spanish: "El pueblo", polish: "Miasteczko" },
+                { spanish: "Los barrios", polish: "Dzielnice" },
+                { spanish: "Una clínica", polish: "Klinika, przychodnia" },
+                { spanish: "La cárcel", polish: "Więzienie" },
+                { spanish: "La prisión", polish: "Więzienie" },
+                // NOWE Z LISTY
+                { spanish: "el mundo", polish: "świat" },
+                { spanish: "el país", polish: "kraj" },
+                { spanish: "los países", polish: "kraje" },
+                { spanish: "Europa", polish: "Europa" },
+                { spanish: "Alemania", polish: "Niemcy" },
+                { spanish: "Rusia", polish: "Rosja" },
+                { spanish: "los Estados Unidos", polish: "Stany Zjednoczone" },
+                { spanish: "la India", polish: "Indie" },
+                { spanish: "el gimnasio", polish: "siłownia" },
+                { spanish: "los abuelos", polish: "dziadkowie" },
+                { spanish: "el edificio", polish: "budynek" },
+                { spanish: "la isla", polish: "wyspa" },
+                { spanish: "el pantano", polish: "bagno" },
+                { spanish: "la ventana", polish: "okno" },
+                { spanish: "la estación central", polish: "dworzec centralny" },
+                { spanish: "el palacio", polish: "pałac" },
+                { spanish: "el rascacielos", polish: "wieżowiec" },
+                { spanish: "la puerta", polish: "drzwi" },
+                { spanish: "la oficina", polish: "biuro" }
+            ],
+            czynnosci: [
+                { spanish: "nadar", polish: "pływać" },
+                { spanish: "tomar el sol", polish: "opalać się" },
+                { spanish: "construir castillos de arena", polish: "budować zamki z piasku" },
+                { spanish: "caminar por la orilla", polish: "spacerować brzegiem" },
+                { spanish: "hacer surf", polish: "surfować" },
+                { spanish: "ver el amanecer", polish: "oglądać wschód słońca" },
+                { spanish: "ver el atardecer", polish: "oglądać zachód słońca" },
+                { spanish: "escalar", polish: "wspinać się" },
+                { spanish: "respirar aire fresco", polish: "oddychać świeżym powietrzem" },
+                { spanish: "ver la naturaleza", polish: "podziwiać naturę" },
+                { spanish: "disfrutar del paisaje", polish: "cieszyć się krajobrazem" },
+                { spanish: "ver películas", polish: "oglądać filmy" },
+                { spanish: "comer palomitas de maíz", polish: "jeść popcorn" },
+                { spanish: "alimentar a las palomas", polish: "karmić gołębie" },
+                { spanish: "alimentar a los patos", polish: "karmić kaczki" },
+                { spanish: "orar a Dios", polish: "modlić się do Boga" },
+                { spanish: "leer la Biblia", polish: "czytać Biblię" },
+                { spanish: "cantar", polish: "śpiewać" },
+                { spanish: "ver al rey", polish: "zobaczyć króla" },
+                { spanish: "ver a la reina", polish: "zobaczyć królową" },
+                { spanish: "ver al príncipe", polish: "zobaczyć księcia" },
+                { spanish: "ver a la princesa", polish: "zobaczyć księżniczkę" },
+                { spanish: "conocer la cultura", polish: "poznać kulturę" },
+                { spanish: "conocer la historia", polish: "poznać historię" },
+                { spanish: "viajar en avión", polish: "podróżować samolotem" },
+                { spanish: "tomar un vuelo", polish: "wziąć lot" },
+                { spanish: "viajar al extranjero", polish: "podróżować za granicę" }
+            ],
+            rodzina: [
+                { spanish: "La familia", polish: "Rodzina" },
+                { spanish: "Abuelo", polish: "Dziadek" },
+                { spanish: "Abuela", polish: "Babcia" },
+                { spanish: "Papá", polish: "Tata" },
+                { spanish: "Mamá", polish: "Mama" },
+                { spanish: "Tío", polish: "Wujek" },
+                { spanish: "Tía", polish: "Ciocia" },
+                { spanish: "Hermano", polish: "Brat" },
+                { spanish: "Hermana", polish: "Siostra" },
+                { spanish: "Primo", polish: "Kuzyn" },
+                { spanish: "Prima", polish: "Kuzynka" },
+                { spanish: "Yo", polish: "Ja" },
+                // NOWE RODZINA
+                { spanish: "Hermanos", polish: "Bracia" },
+                { spanish: "Hermanas", polish: "Siostry (rodzeństwo)" },
+                { spanish: "Primos", polish: "Kuzyni" },
+                { spanish: "Primas", polish: "Kuzynki" },
+                { spanish: "Mascotas", polish: "Zwierzęta domowe" },
+                { spanish: "No tengo hermanos ni hermanas", polish: "Nie mam ani braci, ani sióstr" },
+                { spanish: "Mi novia", polish: "Moja dziewczyna" },
+                // NOWE Z LISTY
+                { spanish: "la esposa", polish: "żona" },
+                { spanish: "el hijo único", polish: "jedynak" },
+                { spanish: "el hermano", polish: "brat" }
+            ],
+            przyimki: [
+                { spanish: "En", polish: "W" },
+                { spanish: "Sobre", polish: "Na (na czymś)" },
+                { spanish: "Debajo de", polish: "Pod" },
+                { spanish: "Junto a", polish: "Obok" },
+                { spanish: "Detrás de", polish: "Za" },
+                { spanish: "En frente de", polish: "Przed" },
+                { spanish: "Entre", polish: "Między" },
+                { spanish: "Con", polish: "Z" },
+                { spanish: "Sin", polish: "Bez" },
+                // NOWE PRZYIMKI
+                { spanish: "Cerca de", polish: "Blisko (czegoś)" }
+            ],
+            kraje: [
+                { spanish: "¿De dónde eres?", polish: "Skąd jesteś?" },
+                { spanish: "Yo soy de...", polish: "Jestem z..." },
+                { spanish: "Polonia", polish: "Polska" },
+                { spanish: "Venezuela", polish: "Wenezuela" },
+                { spanish: "Italia", polish: "Włochy" },
+                { spanish: "Francia", polish: "Francja" },
+                { spanish: "¿Dónde vives?", polish: "Gdzie mieszkasz?" },
+                { spanish: "Yo vivo en Varsovia", polish: "Mieszkam w Warszawie" }
+            ],
+            miasto: [
+                { spanish: "Mi ciudad", polish: "Moje miasto" },
+                { spanish: "casa", polish: "dom" },
+                { spanish: "apartamento", polish: "mieszkanie" },
+                { spanish: "pueblo", polish: "wieś/miasteczko" },
+                { spanish: "ciudad", polish: "miasto" },
+                { spanish: "pequeño", polish: "mały" },
+                { spanish: "grande", polish: "duży" },
+                { spanish: "enorme", polish: "ogromny" },
+                { spanish: "Las calles están llenas", polish: "Ulice są pełne" },
+                { spanish: "Las calles están vacías", polish: "Ulice są puste" },
+                { spanish: "El pueblo es seguro", polish: "Wieś jest bezpieczna" },
+                { spanish: "tiene una iglesia bonita", polish: "ma piękny kościół" },
+                { spanish: "La ciudad es ruidosa", polish: "Miasto jest hałaśliwe" },
+                { spanish: "tiene muchos museos famosos", polish: "ma wiele słynnych muzeów" },
+                { spanish: "En la ciudad hay tres hospitales", polish: "W mieście są trzy szpitale" },
+                { spanish: "ruidoso", polish: "hałaśliwy" },
+                { spanish: "silencioso", polish: "cichy" },
+                { spanish: "seguro", polish: "bezpieczny" },
+                { spanish: "inseguro", polish: "niebezpieczny" },
+                { spanish: "bonito", polish: "ładny" },
+                { spanish: "feo", polish: "brzydki" },
+                // NOWE MIASTO
+                { spanish: "La ciudad", polish: "Miasto" },
+                { spanish: "Grande", polish: "Duże" },
+                { spanish: "Pequeño", polish: "Małe" },
+                { spanish: "Viejo / a", polish: "Stary / a" },
+                { spanish: "Tener mucha historia", polish: "Mieć bogatą historię" },
+                { spanish: "El transporte público", polish: "Transport publiczny" },
+                { spanish: "Las calles", polish: "Ulice" },
+                { spanish: "Limpio / a", polish: "Czysty / a" },
+                { spanish: "Seguro / a", polish: "Bezpieczny / a" },
+                { spanish: "Bonito / a", polish: "Ładny / a" },
+                { spanish: "Ruidoso / a", polish: "Głośny / a" },
+                { spanish: "Estar vacío / a", polish: "Być pustym / ą" },
+                { spanish: "Estar lleno / a de gente", polish: "Być pełnym / ą ludzi" },
+                { spanish: "Estar en muy buen estado", polish: "Być w bardzo dobrym stanie" },
+                // NOWE Z LISTY
+                { spanish: "ciudades", polish: "miasta (liczba mnoga)" },
+                { spanish: "la población", polish: "populacja, zaludnienie" }
+            ],
+            transport: [
+                { spanish: "el transporte", polish: "transport" },
+                { spanish: "cómodo", polish: "wygodny" },
+                { spanish: "incómodo", polish: "niewygodny" },
+                { spanish: "limpio", polish: "czysty" },
+                { spanish: "sucio", polish: "brudny" },
+                { spanish: "económico", polish: "ekonomiczny/tani" },
+                { spanish: "barato", polish: "tani" },
+                { spanish: "costoso", polish: "drogi" },
+                { spanish: "caro", polish: "drogi" },
+                { spanish: "rápido", polish: "szybki" },
+                { spanish: "lento", polish: "wolny" },
+                { spanish: "Está en buen estado", polish: "Jest w dobrym stanie" },
+                { spanish: "Está en mal estado", polish: "Jest w złym stanie" },
+                { spanish: "Está lleno de gente", polish: "Jest pełny ludzi" },
+                { spanish: "vacío", polish: "pusty" },
+                // NOWE TRANSPORT
+                { spanish: "Cómodo / a", polish: "Wygodny / a" },
+                { spanish: "Barato / a (Económico / a)", polish: "Tani / a (Ekonomiczny / a)" },
+                { spanish: "Caro / a", polish: "Drogi / a" },
+                { spanish: "Rápido / a", polish: "Szybki / a" },
+                { spanish: "La bicicleta", polish: "Rower" },
+                { spanish: "El tranvía", polish: "Tramwaj" },
+                { spanish: "El tren", polish: "Pociąg" },
+                { spanish: "El metro", polish: "Metro" },
+                { spanish: "El autobús", polish: "Autobus" },
+                { spanish: "El patín", polish: "Hulajnoga" },
+                { spanish: "El monopatín", polish: "Deskorolka" },
+                // NOWE Z LISTY
+                { spanish: "los aviones", polish: "samoloty" },
+                { spanish: "el barco", polish: "łódka, statek" },
+                { spanish: "el auto", polish: "samochód" },
+                { spanish: "la bicicleta (estacionaria)", polish: "rower (stacjonarny)" },
+                { spanish: "el vuelo", polish: "lot" }
+            ],
+            ludzie: [
+                { spanish: "la gente", polish: "ludzie" },
+                { spanish: "cortés", polish: "uprzejmy" },
+                { spanish: "descortés", polish: "nieuprzejmy" },
+                { spanish: "servicial", polish: "pomocny" },
+                { spanish: "amigable", polish: "przyjazny" },
+                { spanish: "alegre", polish: "wesoły" },
+                { spanish: "reservados", polish: "powściągliwi" },
+                { spanish: "humildes", polish: "skromni" },
+                { spanish: "orgullosos", polish: "dumni" },
+                // NOWE LUDZIE
+                { spanish: "La gente", polish: "Ludzie" },
+                { spanish: "(Ser) descortés", polish: "(Być) nieuprzejmym" },
+                { spanish: "(Ser) reservado", polish: "(Być) powściągliwym, skrytym" },
+                { spanish: "(Ser) orgulloso", polish: "(Być) dumnym" },
+                { spanish: "Cortés", polish: "Uprzejmy/a" },
+                { spanish: "Amigable", polish: "Przyjacielski, miły" },
+                { spanish: "Alegre", polish: "Wesoły, radosny" },
+                { spanish: "Humilde", polish: "Pokorny, skromny" }
+            ],
+            praca: [
+                { spanish: "Trabajar en...", polish: "Pracować w..." },
+                { spanish: "Profesor", polish: "Nauczyciel" },
+                { spanish: "El taller", polish: "Warsztat" },
+                { spanish: "El mecánico", polish: "Mechanik" },
+                { spanish: "De lunes a viernes", polish: "Od poniedziałku do piątku" },
+                { spanish: "De 9 a 5", polish: "Od 9 do 5" },
+                { spanish: "El problema", polish: "Problem" },
+                { spanish: "Desafortunadamente", polish: "Niestety" },
+                { spanish: "El/la paciente", polish: "Pacjent/ka" },
+                { spanish: "El jugador", polish: "Gracz, zawodnik" },
+                { spanish: "El entrenador", polish: "Trener" },
+                // NOWE Z LISTY
+                { spanish: "el camarero", polish: "kelner" },
+                { spanish: "el mesonero", polish: "kelner" },
+                { spanish: "el fotógrafo", polish: "fotograf" },
+                { spanish: "el trabajo", polish: "praca" },
+                { spanish: "¿A qué te dedicas?", polish: "Czym się zajmujesz (zawodowo)?" },
+                { spanish: "Soy gerente", polish: "Jestem menedżerem" }
+            ],
+            gramatyka: [
+                { spanish: "La comparación", polish: "Porównanie" },
+                { spanish: "Más ... que", polish: "Bardziej / Więcej ... niż" },
+                { spanish: "Menos ... que", polish: "Mniej ... niż" },
+                { spanish: "Mucho más ... que", polish: "O wiele bardziej / więcej ... niż" },
+                { spanish: "El idioma", polish: "Język (mówiony)" },
+                // NOWE Z LISTY
+                { spanish: "tan ... como", polish: "tak ... jak" },
+                { spanish: "mejor", polish: "lepszy / najlepiej, najlepszy" },
+                { spanish: "peor", polish: "gorszy / najgorzej, najgorszy" },
+                { spanish: "(el/la/lo) mejor", polish: "najlepszy/a/e" },
+                { spanish: "(el/la/lo) peor", polish: "najgorszy/a/e" },
+                { spanish: "más largo que", polish: "dłuższy niż" },
+                { spanish: "mucho más grande que", polish: "dużo większy niż" }
+            ],
+            przedmioty: [
+                { spanish: "El apartamento", polish: "Mieszkanie" },
+                { spanish: "El minuto", polish: "Minuta" },
+                { spanish: "El conejo", polish: "Królik" },
+                { spanish: "La tortuga", polish: "Żółw" },
+                { spanish: "El cuarto", polish: "Pokój" },
+                { spanish: "La casa", polish: "Dom" },
+                { spanish: "Tuyo/a", polish: "Twój/twoja" },
+                { spanish: "El techo", polish: "Dach" },
+                { spanish: "El rey", polish: "Król" },
+                { spanish: "La reina", polish: "Królowa" },
+                { spanish: "El artículo", polish: "Artykuł, przedmiot" },
+                { spanish: "El producto", polish: "Produkt" },
+                { spanish: "La medicina", polish: "Lekarstwo" },
+                { spanish: "Cien", polish: "Sto" },
+                { spanish: "Los animales", polish: "Zwierzęta" },
+                { spanish: "El grupo", polish: "Grupa" },
+                { spanish: "La opinión pública", polish: "Opinia publiczna" },
+                { spanish: "La mesa", polish: "Stół" },
+                { spanish: "El borde", polish: "Krawędź, brzeg" },
+                // NOWE Z LISTY
+                { spanish: "el metro", polish: "metr" },
+                { spanish: "la computadora", polish: "komputer" },
+                { spanish: "el documento", polish: "dokument" },
+                { spanish: "la memoria", polish: "pamięć" },
+                { spanish: "la caída", polish: "upadek, spadek" },
+                { spanish: "la serpiente", polish: "wąż" },
+                { spanish: "el argumento", polish: "kłótnia, spór" },
+                { spanish: "la película", polish: "film" },
+                { spanish: "la comedia", polish: "komedia" },
+                { spanish: "el equipo", polish: "drużyna, zespół" },
+                { spanish: "los calcetines", polish: "skarpetki" },
+                { spanish: "la canción", polish: "piosenka" },
+                { spanish: "la carta", polish: "list" },
+                { spanish: "las cosas", polish: "rzeczy" },
+                { spanish: "el cuadro", polish: "obraz" },
+                { spanish: "la guitarra", polish: "gitara" },
+                { spanish: "la hoja", polish: "liść" },
+                { spanish: "el libro", polish: "książka" },
+                { spanish: "el mantel", polish: "obrus" },
+                { spanish: "el regalo", polish: "prezent" },
+                { spanish: "el piso", polish: "piętro, podłoga" },
+                { spanish: "la pantalla", polish: "ekran" },
+                { spanish: "los ojos", polish: "oczy" },
+                { spanish: "el paquete", polish: "paczka" },
+                { spanish: "la palabra", polish: "słowo" },
+                { spanish: "la pregunta", polish: "pytanie" },
+                { spanish: "el proyecto", polish: "projekt" },
+                { spanish: "la tarea", polish: "zadanie, praca domowa" },
+                { spanish: "el tipo", polish: "typ, rodzaj" },
+                { spanish: "la vida", polish: "życie" },
+                { spanish: "la frase", polish: "zdanie, fraza" },
+                { spanish: "las gafas", polish: "okulary" },
+                { spanish: "los lentes", polish: "okulary" },
+                { spanish: "los lentes de contacto", polish: "soczewki kontaktowe" },
+                { spanish: "la pistola", polish: "pistolet" },
+                { spanish: "la señal de tránsito", polish: "znak drogowy" },
+                { spanish: "el color", polish: "kolor" },
+                { spanish: "la ropa", polish: "ubranie" }
+            ],
+            przyroda: [
+                { spanish: "El sol", polish: "Słońce" },
+                { spanish: "Las palmas", polish: "Palmy" },
+                { spanish: "El coco", polish: "Kokos" },
+                { spanish: "El amanecer", polish: "Wschód słońca" },
+                { spanish: "El atardecer", polish: "Zachód słońca" },
+                { spanish: "La naturaleza", polish: "Natura" },
+                { spanish: "El aire fresco", polish: "Świeże powietrze" },
+                { spanish: "El paisaje", polish: "Pejzaż, krajobraz" },
+                { spanish: "Los puntos cardinales", polish: "Strony świata" },
+                { spanish: "El norte", polish: "Północ" },
+                { spanish: "El sur", polish: "Południe" },
+                { spanish: "El este", polish: "Wschód" },
+                { spanish: "El oeste", polish: "Zachód" },
+                // NOWE Z LISTY
+                { spanish: "la luna", polish: "księżyc" },
+                { spanish: "el sistema solar", polish: "układ słoneczny" },
+                { spanish: "el calor", polish: "gorąco, upał" },
+                { spanish: "el frío", polish: "zimno, chłód" },
+                { spanish: "el cemento", polish: "beton" },
+                { spanish: "el tiempo", polish: "pogoda, czas" }
+            ],
+            przymiotniki: [
+                { spanish: "Lento / Lenta", polish: "Wolny / Wolna" },
+                { spanish: "Largo / Larga", polish: "Długi / Długa" },
+                { spanish: "Corto / Corta", polish: "Krótki / Krótka" },
+                { spanish: "No contable", polish: "Niepoliczalny" },
+                { spanish: "Difícil", polish: "Trudny" },
+                { spanish: "Silencioso/a", polish: "Cichy/a" },
+                { spanish: "Inseguro/a", polish: "Niebezpieczny/a" },
+                { spanish: "Feo/a", polish: "Brzydki/a" },
+                { spanish: "Puntual", polish: "Punktualny/a" },
+                { spanish: "Incómodo/a", polish: "Niewygodny/a" },
+                { spanish: "Enorme", polish: "Ogromny" }
+            ],
+            // NOWE KATEGORIE Z LISTY
+            czas: [
+                { spanish: "lunes", polish: "poniedziałek" },
+                { spanish: "martes", polish: "wtorek" },
+                { spanish: "miércoles", polish: "środa" },
+                { spanish: "jueves", polish: "czwartek" },
+                { spanish: "viernes", polish: "piątek" },
+                { spanish: "sábado", polish: "sobota" },
+                { spanish: "domingo", polish: "niedziela" },
+                { spanish: "el lunes", polish: "w (konkretny) poniedziałek" },
+                { spanish: "los lunes", polish: "w poniedziałki (regularnie)" },
+                { spanish: "siempre", polish: "zawsze" },
+                { spanish: "usualmente", polish: "zwykle" },
+                { spanish: "frecuentemente", polish: "często" },
+                { spanish: "a veces", polish: "czasami" },
+                { spanish: "algunas veces", polish: "czasami" },
+                { spanish: "pocas veces", polish: "rzadko" },
+                { spanish: "casi", polish: "prawie" },
+                { spanish: "casi nunca", polish: "prawie nigdy" },
+                { spanish: "nunca", polish: "nigdy" },
+                { spanish: "esta noche", polish: "dziś w nocy" },
+                { spanish: "pasado mañana", polish: "pojutrze" },
+                { spanish: "el próximo fin de semana", polish: "w następny weekend" },
+                { spanish: "el próximo mes", polish: "w następnym miesiącu" },
+                { spanish: "el próximo año", polish: "w następnym roku" },
+                { spanish: "la próxima semana", polish: "w przyszłym tygodniu" },
+                { spanish: "el fin de semana", polish: "weekend" },
+                { spanish: "el tiempo libre", polish: "czas wolny" },
+                { spanish: "la estación del año", polish: "pora roku" },
+                { spanish: "el verano", polish: "lato" },
+                { spanish: "el invierno", polish: "zima" },
+                { spanish: "la rutina", polish: "rutyna" }
+            ],
+            pytania: [
+                { spanish: "¿Qué día es hoy?", polish: "Jaki jest dzisiaj dzień?" },
+                { spanish: "Hoy es lunes", polish: "Dzisiaj jest poniedziałek" },
+                { spanish: "¿Qué hora es?", polish: "Która jest godzina?" },
+                { spanish: "Es la una", polish: "Jest pierwsza" },
+                { spanish: "Son las dos", polish: "Jest druga" },
+                { spanish: "¿De dónde eres?", polish: "Skąd pochodzisz?" },
+                { spanish: "¿Dónde vives?", polish: "Gdzie mieszkasz?" },
+                { spanish: "¿Cuántos años tienes?", polish: "Ile masz lat?" },
+                { spanish: "¿Dónde trabajas?", polish: "Gdzie pracujesz?" },
+                { spanish: "¿Qué es esto?", polish: "Co to jest?" },
+                { spanish: "¿Con qué frecuencia?", polish: "Jak często? / Z jaką częstotliwością?" },
+                { spanish: "¿Cuál es tu color favorito?", polish: "Jaki jest twój ulubiony kolor?" },
+                { spanish: "¿Me entiendes?", polish: "Rozumiesz mnie?" },
+                { spanish: "¿Qué significa esta palabra?", polish: "Co znaczy to słowo?" },
+                { spanish: "¿Qué te gustaría...?", polish: "Co chciałbyś/chciałabyś...?" },
+                { spanish: "¿Tienes frío?", polish: "Zimno ci?" },
+                { spanish: "¿Tienes calor?", polish: "Gorąco ci?" },
+                { spanish: "¿Cuál es tu número de teléfono?", polish: "Jaki jest Twój numer telefonu?" },
+                { spanish: "¿Puedes repetir, por favor?", polish: "Czy możesz powtórzyć, proszę?" },
+                { spanish: "¿Qué te gusta hacer en tu tiempo libre?", polish: "Co lubisz robić w wolnym czasie?" },
+                { spanish: "¿Tienes mascotas?", polish: "Masz zwierzęta domowe?" },
+                { spanish: "¿Qué idiomas hablas?", polish: "Jakimi językami mówisz?" },
+                { spanish: "¿Qué haces los fines de semana?", polish: "Co robisz w weekendy?" },
+                { spanish: "¿Cuál es tu estación del año favorita?", polish: "Jaka jest Twoja ulubiona pora roku?" },
+                { spanish: "¿Tienes hermanos?", polish: "Masz rodzeństwo?" },
+                { spanish: "¿Dónde está el baño?", polish: "Gdzie jest łazienka?" },
+                { spanish: "¿Qué pasa?", polish: "Co się dzieje?" },
+                { spanish: "¿Qué te pasa?", polish: "Co ci jest? / Co się z tobą dzieje?" },
+                { spanish: "¿Cuál es la diferencia entre...?", polish: "Jaka jest różnica między...?" }
+            ],
+            wydarzenia: [
+                { spanish: "el accidente", polish: "wypadek" },
+                { spanish: "la boda", polish: "ślub" },
+                { spanish: "el cumpleaños", polish: "urodziny" },
+                { spanish: "el examen", polish: "egzamin" },
+                { spanish: "el festival", polish: "festiwal" },
+                { spanish: "la graduación", polish: "ukończenie studiów/szkoły" },
+                { spanish: "la Navidad", polish: "Boże Narodzenie" },
+                { spanish: "el partido", polish: "mecz" },
+                { spanish: "la recepción de boda", polish: "wesele" }
+            ],
+            różne: [
+                { spanish: "la frecuencia", polish: "częstotliwość" },
+                { spanish: "la lección", polish: "lekcja" },
+                { spanish: "la clase", polish: "lekcja" },
+                { spanish: "la idea", polish: "pomysł" },
+                { spanish: "el fútbol", polish: "piłka nożna" },
+                { spanish: "la música", polish: "muzyka" },
+                { spanish: "la agencia de cambio", polish: "kantor" },
+                { spanish: "el libro", polish: "książka" },
+                { spanish: "el audiolibro", polish: "audiobook" },
+                { spanish: "la salud", polish: "zdrowie" },
+                { spanish: "las felicitaciones", polish: "gratulacje" },
+                { spanish: "el hambre", polish: "głód" },
+                { spanish: "la sed", polish: "pragnienie" },
+                { spanish: "las series", polish: "seriale" },
+                { spanish: "el sueño", polish: "sen, marzenie senne" },
+                { spanish: "el pasado", polish: "przeszłość" },
+                { spanish: "el futuro", polish: "przyszłość" },
+                { spanish: "el dialecto", polish: "dialekt" },
+                { spanish: "el disparo", polish: "postrzał" },
+                { spanish: "el estado", polish: "stan (np. w USA)" },
+                { spanish: "los fundamentos", polish: "podstawy, fundamenty" },
+                { spanish: "Mi color favorito es azul", polish: "Mój ulubiony kolor to niebieski" },
+                { spanish: "Difícil", polish: "trudny" },
+                { spanish: "Nerviosismo", polish: "zdenerwowanie, nerwowość" }
+            ]
+        };
+
+        // Funkcja do stworzenia kategorii "wszystkie" z wszystkich słów
+        function createAllCategory() {
+            const allCards = [];
+            Object.keys(flashcards).forEach(category => {
+                if (category !== 'wszystkie') {
+                    flashcards[category].forEach(card => {
+                        allCards.push({
+                            ...card,
+                            sourceCategory: category // Dodajemy informację o źródłowej kategorii
+                        });
+                    });
+                }
+            });
+            
+            // Tasujemy karty dla lepszego efektu nauki
+            for (let i = allCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [allCards[i], allCards[j]] = [allCards[j], allCards[i]];
+            }
+            
+            flashcards.wszystkie = allCards;
+        }
+
+        let currentCategory = 'wszystkie';
+        let currentCardIndex = 0;
+        let isFlipped = false;
+        let cardStatus = {};
+        let currentFilter = 'all';
+        let learningDirection = 'es-pl';
+        let currentCards = [];
+
+        function init() {
+            createAllCategory(); // Tworzymy kategorię "wszystkie"
+            renderCategories();
+            loadCardStatus();
+            loadSettings();
+            updateCurrentCards();
+            showCard();
+            updateStats();
+        }
+
+        function setDirection(direction) {
+            const targetButton = event.target.closest('.direction-btn');
+            if (!targetButton) return;
+            learningDirection = direction;
+            document.querySelectorAll('.direction-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            targetButton.classList.add('active');
+            isFlipped = false;
+            saveSettings();
+            showCard();
+        }
+
+        function saveSettings() {
+            localStorage.setItem('spanishFlashcardSettings', JSON.stringify({
+                direction: learningDirection,
+                category: currentCategory
+            }));
+        }
+
+        function loadSettings() {
+            const saved = localStorage.getItem('spanishFlashcardSettings');
+            if (saved) {
+                const settings = JSON.parse(saved);
+                learningDirection = settings.direction || 'es-pl';
+                currentCategory = settings.category || 'wszystkie';
+                
+                document.querySelectorAll('.direction-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if ((learningDirection === 'es-pl' && btn.textContent.includes('→ 🇵🇱')) ||
+                        (learningDirection === 'pl-es' && btn.textContent.includes('→ 🇪🇸'))) {
+                        btn.classList.add('active');
+                    }
+                });
+            }
+        }
+
+        function renderCategories() {
+            const selector = document.getElementById('categorySelector');
+            const categoryNames = {
+                wszystkie: '🌟 WSZYSTKIE',
+                podstawowe: '🗣️ Podstawowe',
+                osoby: '👥 Osoby',
+                napoje: '🥤 Napoje',
+                jedzenie: '🍽️ Jedzenie',
+                czasowniki: '⚡ Czasowniki',
+                koniugacja: '📝 Koniugacja',
+                opis: '👤 Opis',
+                miejsca: '🏙️ Miejsca',
+                czynnosci: '🎯 Czynności',
+                rodzina: '👨‍👩‍👧‍👦 Rodzina',
+                przyimki: '📍 Przyimki',
+                kraje: '🌍 Kraje',
+                miasto: '🏘️ Miasto',
+                transport: '🚌 Transport',
+                ludzie: '👫 Ludzie',
+                praca: '💼 Praca',
+                gramatyka: '📚 Gramatyka',
+                przedmioty: '🏠 Przedmioty',
+                przyroda: '🌿 Przyroda',
+                przymiotniki: '✨ Przymiotniki',
+                czas: '🕐 Czas',
+                pytania: '❓ Pytania',
+                wydarzenia: '🎉 Wydarzenia',
+                różne: '📦 Różne'
+            };
+            selector.innerHTML = '';
+            Object.keys(flashcards).sort((a,b) => a === 'wszystkie' ? -1 : b === 'wszystkie' ? 1 : 0).forEach(category => {
+                const btn = document.createElement('button');
+                btn.className = 'category-btn';
+                
+                if (category === 'wszystkie') {
+                    btn.classList.add('all-category');
+                }
+                
+                btn.textContent = categoryNames[category] || category;
+                btn.onclick = (e) => selectCategory(category, e.currentTarget);
+                if (category === currentCategory) btn.classList.add('active');
+                selector.appendChild(btn);
+            });
+        }
+
+        function selectCategory(category, targetButton) {
+            currentCategory = category;
+            currentCardIndex = 0;
+            isFlipped = false;
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            if(targetButton) targetButton.classList.add('active');
+            updateCurrentCards();
+            showCard();
+            saveSettings();
+        }
+
+        function setFilter(filter) {
+            const targetButton = event.target.closest('.filter-btn');
+            if (!targetButton) return;
+            currentFilter = filter;
+            currentCardIndex = 0;
+            isFlipped = false;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            targetButton.classList.add('active');
+            updateCurrentCards();
+            showCard();
+        }
+
+        function updateCurrentCards() {
+            const allCards = flashcards[currentCategory] || [];
+            if (currentFilter === 'all') {
+                currentCards = [...allCards];
+            } else {
+                currentCards = allCards.filter((card, index) => {
+                    const originalIndex = flashcards[currentCategory].indexOf(card);
+                    const key = getCardKey(card, originalIndex);
+                    const status = cardStatus[key];
+                    if (currentFilter === 'known') return status === true;
+                    if (currentFilter === 'unknown') return status === false || status === undefined;
+                    return true;
+                });
+            }
+        }
+
+        function getCardKey(card, index) {
+            const category = card.sourceCategory || currentCategory;
+            const originalCards = flashcards[category];
+            const originalIndex = originalCards.findIndex(c => c.spanish === card.spanish && c.polish === card.polish);
+            return `${category}_${originalIndex}`;
+        }
+
+        function showCard() {
+            if (currentCards.length === 0) {
+                document.getElementById('cardFront').textContent = 'Brak kart w tej kategorii';
+                document.getElementById('cardBack').textContent = 'Wybierz inną kategorię lub filtr';
+                document.getElementById('categoryInfo').textContent = '';
+                updateProgress();
+                return;
+            }
+
+            if (currentCardIndex >= currentCards.length) {
+                currentCardIndex = 0;
+            }
+            if (currentCardIndex < 0) {
+                currentCardIndex = currentCards.length - 1;
+            }
+
+            const card = currentCards[currentCardIndex];
+            
+            if (learningDirection === 'es-pl') {
+                document.getElementById('cardFront').textContent = card.spanish;
+                document.getElementById('cardBack').textContent = card.polish;
+            } else {
+                document.getElementById('cardFront').textContent = card.polish;
+                document.getElementById('cardBack').textContent = card.spanish;
+            }
+            
+            if (currentCategory === 'wszystkie' && card.sourceCategory) {
+                const categoryNames = {
+                    podstawowe: 'Podstawowe', osoby: 'Osoby', napoje: 'Napoje', jedzenie: 'Jedzenie',
+                    czasowniki: 'Czasowniki', koniugacja: 'Koniugacja', opis: 'Opis', miejsca: 'Miejsca',
+                    czynnosci: 'Czynności', rodzina: 'Rodzina', przyimki: 'Przyimki', kraje: 'Kraje',
+                    miasto: 'Miasto', transport: 'Transport', ludzie: 'Ludzie', praca: 'Praca',
+                    gramatyka: 'Gramatyka', przedmioty: 'Przedmioty', przyroda: 'Przyroda',
+                    przymiotniki: 'Przymiotniki', czas: 'Czas', pytania: 'Pytania', wydarzenia: 'Wydarzenia',
+                    różne: 'Różne'
+                };
+                document.getElementById('categoryInfo').textContent = `Kategoria: ${categoryNames[card.sourceCategory] || card.sourceCategory}`;
+            } else {
+                document.getElementById('categoryInfo').textContent = '';
+            }
+            
+            document.getElementById('cardInner').classList.remove('flipped');
+            isFlipped = false;
+            
+            updateProgress();
+        }
+
+        function flipCard() {
+            if (currentCards.length === 0) return;
+            document.getElementById('cardInner').classList.toggle('flipped');
+            isFlipped = !isFlipped;
+        }
+
+        function nextCard() {
+            currentCardIndex++;
+            showCard();
+        }
+
+        function previousCard() {
+            currentCardIndex--;
+            showCard();
+        }
+
+        function markCard(known) {
+            if (currentCards.length === 0) return;
+            
+            const card = currentCards[currentCardIndex];
+            const originalIndex = flashcards[card.sourceCategory || currentCategory].indexOf(card);
+            const key = getCardKey(card, originalIndex);
+            cardStatus[key] = known;
+            saveCardStatus();
+            updateStats();
+            
+            setTimeout(() => {
+                if(currentFilter !== 'all') updateCurrentCards();
+                nextCard();
+            }, 200);
+        }
+
+        function shuffleCards() {
+            for (let i = currentCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentCards[i], currentCards[j]] = [currentCards[j], currentCards[i]];
+            }
+            currentCardIndex = 0;
+            showCard();
+        }
+
+        function resetProgress() {
+            if (confirm('Czy na pewno chcesz zresetować cały postęp nauki?')) {
+                cardStatus = {};
+                localStorage.removeItem('spanishFlashcardStatus');
+                updateStats();
+                updateCurrentCards();
+                showCard();
+            }
+        }
+
+        function reviewUnknown() {
+            document.querySelector('.filter-btn[onclick="setFilter(\'unknown\')"]').click();
+        }
+
+        function updateProgress() {
+            const total = currentCards.length;
+            const current = total > 0 ? currentCardIndex + 1 : 0;
+            
+            document.getElementById('progressText').textContent = `Karta ${current} z ${total}`;
+            
+            const progress = total > 0 ? (current / total) * 100 : 0;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function updateStats() {
+            let totalCardsCount = 0;
+            let known = 0;
+            
+            Object.keys(flashcards).forEach(category => {
+                if (category !== 'wszystkie') {
+                    totalCardsCount += flashcards[category].length;
+                    flashcards[category].forEach((card, index) => {
+                        const key = `${category}_${index}`;
+                        if (cardStatus[key] === true) {
+                            known++;
+                        }
+                    });
+                }
+            });
+
+            document.getElementById('totalCards').textContent = totalCardsCount;
+            document.getElementById('knownCards').textContent = known;
+            document.getElementById('unknownCards').textContent = totalCardsCount - known;
+        }
+
+        function saveCardStatus() {
+            localStorage.setItem('spanishFlashcardStatus', JSON.stringify(cardStatus));
+        }
+
+        function loadCardStatus() {
+            const saved = localStorage.getItem('spanishFlashcardStatus');
+            if (saved) {
+                cardStatus = JSON.parse(saved);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case 'ArrowLeft': e.preventDefault(); previousCard(); break;
+                case 'ArrowRight': e.preventDefault(); nextCard(); break;
+                case ' ': e.preventDefault(); flipCard(); break;
+                case 'ArrowUp': e.preventDefault(); markCard(true); break;
+                case 'ArrowDown': e.preventDefault(); markCard(false); break;
+            }
+        });
+
+        init();
+    </script>
+    
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(registration => {
+                        console.log('Service Worker zarejestrowany! Zakres:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('Rejestracja Service Workera nie powiodła się:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
